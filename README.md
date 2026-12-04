@@ -127,6 +127,16 @@ python3 scripts/t3rules.py render --lang en   # or --lang zh; then copy build/ i
 - **Review is bounded.** At most two rounds, and only a fixed list of problem classes can block a result; everything else is a suggestion.
 - **An ask-first list, not blanket caution.** The lead asks before deleting data, spending money, sending anything outward, or changing global configuration, and proceeds on everything else without asking.
 
+## Background and acknowledgments
+
+The idea for this workflow was inspired by **Kazike (卡兹克)**'s post on Xiaohongshu — thank you for the inspiration. I did not want the hassle of building a custom agent from scratch; I had also tried wiring a single agent to all three model families before, but kept running into compatibility issues.
+
+Switching to [T3 Code](https://t3.codes) solved most of that. Its Antigravity support works smoothly now, and paired with Cockpit Tools it integrates cleanly into T3 Code as well. Beyond that, T3 Code is remarkably capable out of the box: it supports multi-machine agents, direct mobile access, and a Codex-style interface that I really like, with customizable component layouts and information.
+
+I keep the lead on a separate machine mainly because that machine is my experiment box, where Claude runs inside a strictly isolated environment. My local machine does not need such strict constraints, so lighter tasks can run locally. Feel free to adapt and customize this multi-agent setup to fit your own workflow.
+
+Next, I plan to explore the `autoresearch` harness framework.
+
 ## License
 
 [MIT](LICENSE). Model names, tool names, and T3 Code behavior are described as observed on T3 Code v0.1.14 nightly builds in December 2026 and will change.

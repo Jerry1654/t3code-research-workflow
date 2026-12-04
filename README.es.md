@@ -127,6 +127,16 @@ python3 scripts/t3rules.py render --lang en   # o --lang zh; después copia buil
 - **La revisión tiene límite.** Dos rondas como máximo, y solo una lista fija de clases de problemas puede bloquear un resultado; todo lo demás es una sugerencia.
 - **Una lista de cosas que se preguntan antes, no cautela general.** El líder pregunta antes de borrar datos, gastar dinero, enviar algo al exterior o cambiar la configuración global, y sigue adelante con todo lo demás sin preguntar.
 
+## Origen y agradecimientos
+
+La idea de este flujo de trabajo nació de una publicación de **卡兹克 (Kazike)** en Xiaohongshu; gracias por la inspiración. Para ahorrarme el trabajo, no construí un agente desde cero; antes también probé a conectar un único agente a las tres familias de modelos, pero siempre aparecían problemas de compatibilidad.
+
+Pasar a [T3 Code](https://t3.codes) resolvió gran parte de eso. Hoy su integración con Antigravity funciona muy bien y, combinado con Cockpit Tools, también se integra sin problemas en T3 Code. Además, T3 Code es muy potente por sí mismo: admite agentes repartidos entre varias máquinas, conexión directa desde el móvil y una interfaz de estilo Codex que me gusta mucho, con toda la información de los componentes personalizable.
+
+Mantengo al líder en una máquina aparte sobre todo porque es mi equipo de experimentos, donde Claude corre dentro de un entorno estrictamente aislado. Mi equipo local no tiene requisitos tan estrictos, así que las tareas ligeras pueden ejecutarse directamente allí. Cada uno puede adaptar y personalizar esta colaboración multiagente según sus propias necesidades.
+
+Más adelante planeo explorar el framework de harness `autoresearch`.
+
 ## Licencia
 
 [MIT](LICENSE). Los nombres de modelos y herramientas y el comportamiento de T3 Code se describen tal como se observaron en las compilaciones nightly de T3 Code v0.1.14 en diciembre de 2026, y cambiarán.
