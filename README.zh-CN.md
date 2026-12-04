@@ -1,47 +1,47 @@
+<div align="center">
+
+<img src="assets/logo.svg" width="96" alt="">
+
 # t3code-research-workflow
+
+**T3 Code 多模型科研工作流**
+
+[![check](https://github.com/Jerry1654/t3code-research-workflow/actions/workflows/check.yml/badge.svg)](https://github.com/Jerry1654/t3code-research-workflow/actions/workflows/check.yml)
+[![license](https://img.shields.io/badge/license-MIT-2ea44f)](LICENSE)
+![prompts](https://img.shields.io/badge/prompts-%E4%B8%AD%E6%96%87%20%C2%B7%20English-4C8DF6)
+![T3 Code](https://img.shields.io/badge/T3%20Code-v0.1.14%20nightly-D97757)
 
 [English](README.md) · **简体中文** · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md)
 
+</div>
+
 一套在 [T3 Code](https://t3.codes) 里同时用三家模型做科研的提示词和搭建方法：一个模型担任总控和你对话，只有任务值得拆的时候，才把出主意、写代码、审查、浏览器操作和调研派给另外几个模型。
 
-这是一份实际在用的个人配置，原样公开，方便持续迭代，也方便别人照着复刻。它不是 T3 Code 的官方项目。
+> [!NOTE]
+> 这是一份实际在用的个人配置，原样公开，方便持续迭代，也方便别人照着复刻。它不是 T3 Code 的官方项目。
 
 ## 工作方式
 
 和你对话的那个模型永远是**总控**。小事它自己答，核实和最终交付也归它。其余都是受派的子任务：交回给总控，不再往下派活。
 
-```mermaid
-flowchart LR
-    U([你]) <--> L
-    subgraph A["总控机 · Linux"]
-        L["总控<br/>Claude · Claude Code"]
-        X["实验、git、检查"]
-        L --- X
-    end
-    subgraph B["协作机 · Windows，关联环境"]
-        C["独立顾问<br/>Gemini Carbon · Antigravity"]
-        W["实现<br/>GPT Astra · Codex"]
-        R["审查 / 浏览器与调研<br/>GPT Sol · Codex"]
-    end
-    L -- "delegate_task" --> C
-    L -- "delegate_task" --> W
-    L -- "delegate_task" --> R
-    W -- "scp 传回改动文件" --> X
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/architecture.zh-CN.dark.svg">
+  <img src="assets/architecture.zh-CN.light.svg" alt="工作方式" width="100%">
+</picture>
 
 | 角色 | 模型和推理档位 | 做什么 | 绝不做 |
 |---|---|---|---|
-| 总控 | 和你对话的那个模型（这里是 Claude） | 定接口和验收标准、跑实验、核实、合并意见、提交、推送、交付 | 不核对就采信子任务的说法 |
-| 独立顾问 | `gemini-4-carbon` high | 不看总控草稿，独立出第二份方案；逐句审改对外文字 | 改文件，编造数字或引用 |
-| 实现 | `gpt-6.2-astra` xhigh | 按定死的接口实现大模块（不设工作树），写完用 scp 把改动文件传到总控机 | 跑实验、提交、推送 |
-| 审查 | `gpt-6.2-sol` high / xhigh | 只读审查，最多两轮；只有固定清单里的几类问题能挡住结果 | 报风格偏好 |
-| 浏览器与调研 | `gpt-6.2-sol` high | 多步浏览器流程和多来源调研，结论附来源 | 改项目文件 |
+| **总控** | 和你对话的那个模型（这里是 Claude） | 定接口和验收标准、跑实验、核实、合并意见、提交、推送、交付 | 不核对就采信子任务的说法 |
+| **独立顾问** | `gemini-4-carbon` high | 不看总控草稿，独立出第二份方案；逐句审改对外文字 | 改文件，编造数字或引用 |
+| **实现** | `gpt-6.2-astra` xhigh | 按定死的接口实现大模块（不设工作树），写完用 scp 把改动文件传到总控机 | 跑实验、提交、推送 |
+| **审查** | `gpt-6.2-sol` high / xhigh | 只读审查，最多两轮；只有固定清单里的几类问题能挡住结果 | 报风格偏好 |
+| **浏览器与调研** | `gpt-6.2-sol` high | 多步浏览器流程和多来源调研，结论附来源 | 改项目文件 |
 
 最要紧的是三条：
 
-- **只派值得拆的活。** 普通问题和小改动留给总控。
-- **第二意见是盲出的。** 顾问拿到的是用户原话，不是总控的草稿；总控同时自己独立出一份，再把两份合并。
-- **纠正要变成检查。** 一个错被纠正时，同一次提交里加上脚本或测试，把这一类错全部拦住；写成文字规则是最后的办法。
+| 只派值得拆的活 | 第二意见是盲出的 | 纠正要变成检查 |
+|---|---|---|
+| 普通问题和小改动留给总控。 | 顾问拿到的是用户原话，不是总控的草稿；总控同时自己独立出一份，再把两份合并。 | 一个错被纠正时，同一次提交里加上脚本或测试，把这一类错全部拦住；写成文字规则是最后的办法。 |
 
 ## 仓库里有什么
 
@@ -58,6 +58,7 @@ prompts/
     entry/GEMINI.md    Antigravity 的全局指令文件   （协作机）
 scripts/t3rules.py     检查、渲染、比对提示词
 config.example.env     三个因机器而异的值
+assets/                README 用图，由 scripts/make_figures.py 生成
 ```
 
 三个入口文件只是很短的分流器：各自告诉模型先判断自己是总控还是受派子任务，再去读哪份规则。其余内容都在规则文件里，每个会话只读自己角色的那一份。
@@ -109,7 +110,7 @@ python3 scripts/t3rules.py diff-lead     # 本机主目录里会变什么
 python3 scripts/t3rules.py render --lang zh   # 或 --lang en；然后按第 6 步把 build/ 拷到位
 ```
 
-以下情况 `check` 会失败：将要公开的文件里出现内网 IP、用户主目录路径、Windows 默认主机名、邮箱或形似令牌的字符串；某份提示词只有一种语言；两种语言在标题、条目数、表格行数、占位符或代码标识符上不一致；各语种 README 没有互相链接，或章节数不一致。每次推送时 CI 跑的是同一条命令。
+以下情况 `check` 会失败：将要公开的文件里出现内网 IP、用户主目录路径、Windows 默认主机名、邮箱或形似令牌的字符串；某份提示词只有一种语言；两种语言在标题、条目数、表格行数、占位符或代码标识符上不一致；各语种 README 没有互相链接，或章节数不一致。每次推送时 CI 跑的是同一条命令。`assets/` 里的图和 `scripts/make_figures.py` 生成的不一致时也会失败。
 
 ## 改成你自己的
 

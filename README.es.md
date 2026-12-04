@@ -1,47 +1,47 @@
+<div align="center">
+
+<img src="assets/logo.svg" width="96" alt="">
+
 # t3code-research-workflow
+
+**Flujo de investigación multimodelo para T3 Code**
+
+[![check](https://github.com/Jerry1654/t3code-research-workflow/actions/workflows/check.yml/badge.svg)](https://github.com/Jerry1654/t3code-research-workflow/actions/workflows/check.yml)
+[![license](https://img.shields.io/badge/license-MIT-2ea44f)](LICENSE)
+![prompts](https://img.shields.io/badge/prompts-%E4%B8%AD%E6%96%87%20%C2%B7%20English-4C8DF6)
+![T3 Code](https://img.shields.io/badge/T3%20Code-v0.1.14%20nightly-D97757)
 
 [English](README.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · **Español**
 
+</div>
+
 Archivos de prompts y una receta de instalación para hacer trabajo de investigación en [T3 Code](https://t3.codes) repartido entre tres familias de modelos: un modelo dirige la conversación y delega en los demás el asesoramiento, la implementación, la revisión y el trabajo con navegador o los estudios, solo cuando la tarea merece dividirse.
 
-Es una configuración personal en uso, publicada tal cual, para poder mejorarla en abierto y para que otros puedan copiarla. No es un proyecto oficial de T3 Code.
+> [!NOTE]
+> Es una configuración personal en uso, publicada tal cual, para poder mejorarla en abierto y para que otros puedan copiarla. No es un proyecto oficial de T3 Code.
 
 ## Cómo funciona
 
 El modelo con el que hablas es siempre el **líder**. Responde él mismo a lo pequeño y es responsable de la verificación y de la entrega final. Todo lo demás es una subtarea delegada que informa al líder y nunca delega a su vez.
 
-```mermaid
-flowchart LR
-    U([Tú]) <--> L
-    subgraph A["Máquina líder · Linux"]
-        L["Líder<br/>Claude · Claude Code"]
-        X["Experimentos, git, comprobaciones"]
-        L --- X
-    end
-    subgraph B["Máquina de trabajo · Windows, entorno vinculado"]
-        C["Asesor independiente<br/>Gemini Carbon · Antigravity"]
-        W["Implementación<br/>GPT Astra · Codex"]
-        R["Revisión / Navegador y estudios<br/>GPT Sol · Codex"]
-    end
-    L -- "delegate_task" --> C
-    L -- "delegate_task" --> W
-    L -- "delegate_task" --> R
-    W -- "scp de los archivos modificados" --> X
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/architecture.es.dark.svg">
+  <img src="assets/architecture.es.light.svg" alt="Cómo funciona" width="100%">
+</picture>
 
 | Rol | Modelo y nivel de razonamiento | Qué hace | Qué no hace nunca |
 |---|---|---|---|
-| Líder | el modelo con el que hablas (aquí, Claude) | fija interfaces y criterios de aceptación, ejecuta experimentos, verifica, fusiona opiniones, hace commit y push, entrega | aceptar lo que afirma un delegado sin comprobarlo |
-| Asesor independiente | `gemini-4-carbon` high | escribe un segundo plan sin ver el borrador del líder; revisa frase a frase los textos de cara al exterior | editar archivos, inventar cifras o citas |
-| Implementación | `gpt-6.2-astra` xhigh | implementa módulos grandes según una interfaz fijada (sin worktree); copia los archivos modificados a la máquina líder con scp | ejecutar experimentos, hacer commit, hacer push |
-| Revisión | `gpt-6.2-sol` high / xhigh | revisa en solo lectura, dos rondas como máximo; solo bloquea un resultado por una lista fija de clases de problemas | señalar preferencias de estilo |
-| Navegador y estudios | `gpt-6.2-sol` high | ejecuta flujos de navegador de varios pasos y estudios con varias fuentes, y cita las fuentes | modificar archivos del proyecto |
+| **Líder** | el modelo con el que hablas (aquí, Claude) | fija interfaces y criterios de aceptación, ejecuta experimentos, verifica, fusiona opiniones, hace commit y push, entrega | aceptar lo que afirma un delegado sin comprobarlo |
+| **Asesor independiente** | `gemini-4-carbon` high | escribe un segundo plan sin ver el borrador del líder; revisa frase a frase los textos de cara al exterior | editar archivos, inventar cifras o citas |
+| **Implementación** | `gpt-6.2-astra` xhigh | implementa módulos grandes según una interfaz fijada (sin worktree); copia los archivos modificados a la máquina líder con scp | ejecutar experimentos, hacer commit, hacer push |
+| **Revisión** | `gpt-6.2-sol` high / xhigh | revisa en solo lectura, dos rondas como máximo; solo bloquea un resultado por una lista fija de clases de problemas | señalar preferencias de estilo |
+| **Navegador y estudios** | `gpt-6.2-sol` high | ejecuta flujos de navegador de varios pasos y estudios con varias fuentes, y cita las fuentes | modificar archivos del proyecto |
 
 Tres ideas sostienen casi todo:
 
-- **Delegar solo lo que merece dividirse.** Las preguntas corrientes y los cambios pequeños se quedan con el líder.
-- **Las segundas opiniones son a ciegas.** El asesor recibe las palabras originales del usuario, no el borrador del líder, y el líder escribe su propio plan en paralelo antes de fusionar los dos.
-- **Las correcciones se convierten en comprobaciones.** Cuando se corrige un error, el mismo commit añade un script o una prueba que bloquea toda esa clase de error; una regla escrita es el último recurso.
+| Delegar solo lo que merece dividirse | Las segundas opiniones son a ciegas | Las correcciones se convierten en comprobaciones |
+|---|---|---|
+| Las preguntas corrientes y los cambios pequeños se quedan con el líder. | El asesor recibe las palabras originales del usuario, no el borrador del líder, y el líder escribe su propio plan en paralelo antes de fusionar los dos. | Cuando se corrige un error, el mismo commit añade un script o una prueba que bloquea toda esa clase de error; una regla escrita es el último recurso. |
 
 ## Qué hay en este repositorio
 
@@ -58,6 +58,7 @@ prompts/
     entry/GEMINI.md    archivo de instrucciones globales de Antigravity  (máquina de trabajo)
 scripts/t3rules.py     comprueba, genera y compara los prompts
 config.example.env     los tres valores propios de cada máquina
+assets/                figuras del README, generadas por scripts/make_figures.py
 ```
 
 Los archivos de entrada son tres enrutadores breves: cada uno indica a su modelo que determine si es el líder o una subtarea delegada, y qué archivo de reglas debe leer. Todo lo demás está en los archivos de reglas, así que cada sesión lee solo el archivo de reglas de su propio rol.
@@ -109,7 +110,7 @@ python3 scripts/t3rules.py diff-lead     # qué cambiaría en este directorio pe
 python3 scripts/t3rules.py render --lang en   # o --lang zh; después copia build/ a su sitio como en el paso 6
 ```
 
-`check` falla cuando un archivo publicable contiene una dirección IP privada, la ruta de un directorio personal, un nombre de equipo predeterminado de Windows, una dirección de correo o una cadena con forma de token; cuando un prompt existe en un solo idioma; cuando los dos idiomas difieren en títulos, número de viñetas, filas de tabla, marcadores o identificadores de código; o cuando las traducciones del README no se enlazan entre sí o no tienen el mismo número de secciones. El mismo comando se ejecuta en CI en cada push.
+`check` falla cuando un archivo publicable contiene una dirección IP privada, la ruta de un directorio personal, un nombre de equipo predeterminado de Windows, una dirección de correo o una cadena con forma de token; cuando un prompt existe en un solo idioma; cuando los dos idiomas difieren en títulos, número de viñetas, filas de tabla, marcadores o identificadores de código; o cuando las traducciones del README no se enlazan entre sí o no tienen el mismo número de secciones. El mismo comando se ejecuta en CI en cada push. También falla cuando una figura de `assets/` difiere de lo que genera `scripts/make_figures.py`.
 
 ## Adaptarlo
 

@@ -158,6 +158,18 @@ def check() -> int:
         for linked in re.findall(r"\((README[\w.-]*\.md)\)", text):
             if not (ROOT / linked).exists():
                 errors.append(f"{path.name}: links to {linked}, which does not exist. Add the file or remove the link.")
+        for asset in re.findall(r'"(assets/[^"]+)"', text):
+            if not (ROOT / asset).exists():
+                errors.append(f"{path.name}: refers to {asset}, which does not exist. Run python3 scripts/make_figures.py.")
+
+    # 5. Figures in assets/ are exactly what scripts/make_figures.py generates.
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import make_figures
+    for name, content in make_figures.figures().items():
+        target = ROOT / "assets" / name
+        if not target.exists() or target.read_text(encoding="utf-8") != content:
+            errors.append(f"assets/{name}: out of date. Run python3 scripts/make_figures.py and commit the result.")
+
     if len(set(counts.values())) > 1:
         errors.append(f"README files have different numbers of `## ` sections: {counts}. Apply the same edit to every language.")
 

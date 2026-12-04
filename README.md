@@ -1,47 +1,47 @@
+<div align="center">
+
+<img src="assets/logo.svg" width="96" alt="">
+
 # t3code-research-workflow
+
+**Multi-model research workflow for T3 Code**
+
+[![check](https://github.com/Jerry1654/t3code-research-workflow/actions/workflows/check.yml/badge.svg)](https://github.com/Jerry1654/t3code-research-workflow/actions/workflows/check.yml)
+[![license](https://img.shields.io/badge/license-MIT-2ea44f)](LICENSE)
+![prompts](https://img.shields.io/badge/prompts-%E4%B8%AD%E6%96%87%20%C2%B7%20English-4C8DF6)
+![T3 Code](https://img.shields.io/badge/T3%20Code-v0.1.14%20nightly-D97757)
 
 **English** · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md)
 
+</div>
+
 Prompt files and a setup recipe for running research work in [T3 Code](https://t3.codes) across three model families: one model leads the conversation and delegates advice, implementation, review, and browser work or surveys to the others only when a task is worth splitting.
 
-This is a working personal setup published as-is, so that it can be iterated in the open and copied by others. It is not an official T3 Code project.
+> [!NOTE]
+> This is a working personal setup published as-is, so that it can be iterated in the open and copied by others. It is not an official T3 Code project.
 
 ## How it works
 
 The model you are talking to is always the **lead**. It answers small things itself, and owns verification and final delivery. Everything else is a delegated subtask that reports back to the lead and never delegates further.
 
-```mermaid
-flowchart LR
-    U([You]) <--> L
-    subgraph A["Lead machine · Linux"]
-        L["Lead<br/>Claude · Claude Code"]
-        X["Experiments, git, checks"]
-        L --- X
-    end
-    subgraph B["Worker machine · Windows, linked environment"]
-        C["Independent advisor<br/>Gemini Carbon · Antigravity"]
-        W["Implementation<br/>GPT Astra · Codex"]
-        R["Review / Browser and surveys<br/>GPT Sol · Codex"]
-    end
-    L -- "delegate_task" --> C
-    L -- "delegate_task" --> W
-    L -- "delegate_task" --> R
-    W -- "scp changed files" --> X
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/architecture.en.dark.svg">
+  <img src="assets/architecture.en.light.svg" alt="How it works" width="100%">
+</picture>
 
 | Role | Model and reasoning level | Does | Never does |
 |---|---|---|---|
-| Lead | whichever model you talk to (Claude here) | sets interfaces and acceptance criteria, runs experiments, verifies, merges opinions, commits, pushes, delivers | accept a delegate's claim without checking it |
-| Independent advisor | `gemini-4-carbon` high | writes a second plan without seeing the lead's draft; reviews outward-facing text line by line | edit files, invent numbers or citations |
-| Implementation | `gpt-6.2-astra` xhigh | implements large modules against a fixed interface (no worktree); copies the changed files to the lead machine with scp | run experiments, commit, push |
-| Review | `gpt-6.2-sol` high / xhigh | reviews read-only, for at most two rounds; blocks a result only on a fixed list of problem classes | report style preferences |
-| Browser and surveys | `gpt-6.2-sol` high | runs multi-step browser flows and multi-source surveys, and cites the sources | modify project files |
+| **Lead** | whichever model you talk to (Claude here) | sets interfaces and acceptance criteria, runs experiments, verifies, merges opinions, commits, pushes, delivers | accept a delegate's claim without checking it |
+| **Independent advisor** | `gemini-4-carbon` high | writes a second plan without seeing the lead's draft; reviews outward-facing text line by line | edit files, invent numbers or citations |
+| **Implementation** | `gpt-6.2-astra` xhigh | implements large modules against a fixed interface (no worktree); copies the changed files to the lead machine with scp | run experiments, commit, push |
+| **Review** | `gpt-6.2-sol` high / xhigh | reviews read-only, for at most two rounds; blocks a result only on a fixed list of problem classes | report style preferences |
+| **Browser and surveys** | `gpt-6.2-sol` high | runs multi-step browser flows and multi-source surveys, and cites the sources | modify project files |
 
 Three ideas carry most of the weight:
 
-- **Delegate only what is worth splitting.** Ordinary questions and small changes stay with the lead.
-- **Second opinions are blind.** The advisor gets the user's original words, not the lead's draft, and the lead writes its own plan in parallel before merging the two.
-- **Corrections become checks.** When a mistake is corrected, the same commit adds a script or test that blocks that class of mistake; a text rule is the last resort.
+| Delegate only what is worth splitting | Second opinions are blind | Corrections become checks |
+|---|---|---|
+| Ordinary questions and small changes stay with the lead. | The advisor gets the user's original words, not the lead's draft, and the lead writes its own plan in parallel before merging the two. | When a mistake is corrected, the same commit adds a script or test that blocks that class of mistake; a text rule is the last resort. |
 
 ## What is in this repository
 
@@ -58,6 +58,7 @@ prompts/
     entry/GEMINI.md    global instruction file for Antigravity  (worker machine)
 scripts/t3rules.py     check, render, and diff the prompts
 config.example.env     the three machine-specific values
+assets/                README figures, generated by scripts/make_figures.py
 ```
 
 The entry files are three short routers: each tells its model to work out whether it is the lead or a delegated subtask, and which rule file to read. The rule files hold everything else, so each session reads only the rule file for its own role.
@@ -109,7 +110,7 @@ python3 scripts/t3rules.py diff-lead     # what would change in this home direct
 python3 scripts/t3rules.py render --lang en   # or --lang zh; then copy build/ into place as in step 6
 ```
 
-`check` fails when a publishable file contains a private IP address, a home-directory path, a default Windows host name, an email address, or a token-like string; when a prompt exists in one language only; when the two languages differ in headings, bullet counts, table rows, placeholders, or code identifiers; or when the README translations do not link to one another or differ in their number of sections. The same command runs in CI on every push.
+`check` fails when a publishable file contains a private IP address, a home-directory path, a default Windows host name, an email address, or a token-like string; when a prompt exists in one language only; when the two languages differ in headings, bullet counts, table rows, placeholders, or code identifiers; or when the README translations do not link to one another or differ in their number of sections. The same command runs in CI on every push. It also fails when a figure in `assets/` differs from what `scripts/make_figures.py` generates.
 
 ## Adapting it
 
